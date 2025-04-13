@@ -3,7 +3,7 @@ public class AuthService {
     private UserData userData;
     private Coloc colocActuel;
     
-    public authService() {
+    public AuthService() {
         userData = new UserData();
     }
     
