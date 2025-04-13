@@ -24,7 +24,7 @@ public class UserData {
         return colocataires.getPassword().equals(password);
     }
     
-    public void ajouterIdentifiant(User identifiant) {
-        colocataires.put(colocataires.getIdentifiant(), identifiant);
+    public void ajouterColoc(Coloc coloc) {
+        colocataires.put(colocataires.getIdentifiant(), coloc);
     }
 }
