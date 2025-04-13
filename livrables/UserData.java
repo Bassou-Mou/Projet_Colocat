@@ -8,8 +8,8 @@ public class UserData {
     
     static {
         // Ajouter quelques utilisateurs pour les tests
-        colocataires.put("admin", new Identifiant("admin", "admin123"));
-        colocataires.put("user", new Identifiant("user", "user123", ));
+        colocataires.put("admin", new Coloc("admin", "admin123"));
+        colocataires.put("user", new Coloc("user", "user123"));
     }
     
     public Identifiant TrouverIdentifiant(String identifiant) {
