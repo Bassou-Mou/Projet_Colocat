@@ -14,7 +14,7 @@ public class AuthGUI extends JFrame {
         setSize(350, 250);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new GridLayout(6, 1, 5, 5));
+        setLayout(new GridLayout(7, 1, 5, 5));
 
         identifiantField = new JTextField();
         passwordField = new JPasswordField();
@@ -43,6 +43,11 @@ public class AuthGUI extends JFrame {
 
         if (authService.login(ident, pass)) {
             messageLabel.setText("✅ Connexion réussie !");
+            // Ouvrir le menu principal
+            SwingUtilities.invokeLater(() -> {
+                dispose();
+                new MainMenuGUI(authService);
+            });
         } else {
             messageLabel.setText("❌ Identifiants incorrects.");
         }
