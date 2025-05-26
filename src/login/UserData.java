@@ -1,30 +1,46 @@
 package login;
+import java.io.*;
+import java.util.*;
 
-import java.util.HashMap;
-import java.util.Map;
-
-public class UserData {
-    // Simulation d'une base de données avec une Map
-    private static Map<String, Coloc> colocataires = new HashMap<>();
-
+public class ColocationDatabase {
+    private static final String FICHIER = "colocation.ser";
+    private static Map<String, Colocation> colocations = new HashMap<>();
+    
     static {
-        colocataires.put("admin", new Coloc("admin", "admin123"));
-        colocataires.put("user", new Coloc("user", "user123"));
+        chargerDepuisFichier();
     }
-
-    public Coloc trouverIdentifiant(String identifiant) {
-        return colocataires.get(identifiant);
+    
+    public static Colocation getColocation(String id) {
+        return colocations.get(id);
     }
-
-    public boolean authentifier(String identifiant, String password) {
-        Coloc coloc = trouverIdentifiant(identifiant);
-        if (coloc == null) {
-            return false;
+    
+    public static void enregistrer(Colocation colocation) {
+        colocations.putIfAbsent(colocation.getIdColoc(), colocation);
+    }
+    
+    public public static void sauvegarder() {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(FICHIER))) {
+            out.writeObject(colocations);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
-        return coloc.getPassword().equals(password);
     }
-
-    public void ajouterColoc(Coloc coloc) {
-        colocataires.put(coloc.getIdentifiant(), coloc);
+    
+    @SuppressWarnings("unchecked")
+    public static void chargerDepuisFichier() {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(FICHIER))) {
+            colocations = (Map<String, Colocation>) in.readObject();
+            for (Colocation c : colocations.values()) {
+                for (Coloc coloc : c.getMembres()) {
+                    coloc.setColocation(c);
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            colocations = new HashMap<>();
+        }
+    }
+    
+    public static Collection<Colocation> getToutesLesColocations() {
+        return colocations.values();
     }
 }
