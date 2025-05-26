@@ -1,334 +1,270 @@
+package gui;
+
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.text.ParseException;
+import java.awt.event.*;
+import java.util.Date;
+import java.util.List;
 import java.text.SimpleDateFormat;
-import java.util.*;
 import javax.swing.table.DefaultTableModel;
+import java.util.Calendar;
+
+import login.AuthService;
 import evenements.Evenement;
 import evenements.EvenementService;
-import login.AuthService;
 
 public class EvenementGUI extends JFrame {
+    private static final long serialVersionUID = 1L;
     private AuthService authService;
     private EvenementService evenementService;
     
-    private JTable tableEvenements;
+    private JTextField titreField;
+    private JTextArea descriptionArea;
+    private JComboBox<String> typeCombo;
+    private JSpinner dateDebutSpinner;
+    private JSpinner dateFinSpinner;
+    private JButton ajouterButton;
+    private JButton supprimerButton;
+    private JTable evenementsTable;
     private DefaultTableModel tableModel;
-    private JButton btnCreer, btnSupprimer, btnModifier, btnRetour;
-    private JComboBox<String> filtreType;
     
-    private SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-    
-    public EvenementGUI(AuthService authService) {
+    public EvenementGUI(AuthService authService, EvenementService evenementService) {
         this.authService = authService;
-        this.evenementService = new EvenementService();
+        this.evenementService = evenementService;
         
-        setTitle("Gestion des Événements - Colocation");
+        // Configuration de la fenêtre
+        setTitle("Gestion des Événements");
         setSize(800, 600);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         
-        // Création des composants
-        initialiserComposants();
-        
-        // Remplir la table avec les données
-        chargerEvenements();
-        
-        setVisible(true);
-    }
-    
-    private void initialiserComposants() {
-        // Panel principal avec BorderLayout
+        // Création du panel principal avec BorderLayout
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         
-        // Panel du haut avec le titre et les filtres
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel labelTitre = new JLabel("Événements de la colocation", SwingConstants.CENTER);
-        labelTitre.setFont(new Font("Arial", Font.BOLD, 20));
-        topPanel.add(labelTitre, BorderLayout.NORTH);
+        // Panel pour l'ajout d'événements
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(BorderFactory.createTitledBorder("Ajouter un événement"));
         
-        // Panel de filtres
-        JPanel filtrePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filtrePanel.add(new JLabel("Filtrer par type: "));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(5, 5, 5, 5);
         
-        String[] types = {"Tous", "REPAS", "SOIREE", "COURSES", "TACHE_MENAGERE"};
-        filtreType = new JComboBox<>(types);
-        filtreType.addActionListener(e -> chargerEvenements());
-        filtrePanel.add(filtreType);
+        JLabel titreLabel = new JLabel("Titre:");
+        titreField = new JTextField(20);
         
-        topPanel.add(filtrePanel, BorderLayout.CENTER);
-        mainPanel.add(topPanel, BorderLayout.NORTH);
+        JLabel descriptionLabel = new JLabel("Description:");
+        descriptionArea = new JTextArea(3, 20);
+        descriptionArea.setLineWrap(true);
+        JScrollPane descScrollPane = new JScrollPane(descriptionArea);
         
-        // Table des événements
-        String[] colonnes = {"ID", "Titre", "Type", "Date début", "Date fin", "Créateur"};
-        tableModel = new DefaultTableModel(colonnes, 0) {
+        JLabel typeLabel = new JLabel("Type:");
+        String[] types = {"REPAS", "SOIREE", "COURSES", "TACHE_MENAGERE", "AUTRE"};
+        typeCombo = new JComboBox<>(types);
+        
+        JLabel dateDebutLabel = new JLabel("Date de début:");
+        SpinnerDateModel dateDebutModel = new SpinnerDateModel();
+        dateDebutSpinner = new JSpinner(dateDebutModel);
+        JSpinner.DateEditor dateDebutEditor = new JSpinner.DateEditor(dateDebutSpinner, "dd/MM/yyyy HH:mm");
+        dateDebutSpinner.setEditor(dateDebutEditor);
+        
+        JLabel dateFinLabel = new JLabel("Date de fin:");
+        SpinnerDateModel dateFinModel = new SpinnerDateModel();
+        dateFinSpinner = new JSpinner(dateFinModel);
+        JSpinner.DateEditor dateFinEditor = new JSpinner.DateEditor(dateFinSpinner, "dd/MM/yyyy HH:mm");
+        dateFinSpinner.setEditor(dateFinEditor);
+        
+        // Initialiser les dates avec la date actuelle + 1h pour la fin
+        Calendar cal = Calendar.getInstance();
+        dateDebutSpinner.setValue(cal.getTime());
+        cal.add(Calendar.HOUR, 1);
+        dateFinSpinner.setValue(cal.getTime());
+        
+        ajouterButton = new JButton("Ajouter");
+        
+        // Ajout des composants avec GridBagLayout
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        formPanel.add(titreLabel, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        formPanel.add(titreField, gbc);
+        
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.gridwidth = 1;
+        formPanel.add(descriptionLabel, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 1;
+        gbc.gridwidth = 2;
+        gbc.gridheight = 2;
+        formPanel.add(descScrollPane, gbc);
+        
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 1;
+        gbc.gridheight = 1;
+        formPanel.add(typeLabel, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        formPanel.add(typeCombo, gbc);
+        
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 1;
+        formPanel.add(dateDebutLabel, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        formPanel.add(dateDebutSpinner, gbc);
+        
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.gridwidth = 1;
+        formPanel.add(dateFinLabel, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 5;
+        gbc.gridwidth = 2;
+        formPanel.add(dateFinSpinner, gbc);
+        
+        gbc.gridx = 1;
+        gbc.gridy = 6;
+        gbc.gridwidth = 1;
+        gbc.anchor = GridBagConstraints.EAST;
+        formPanel.add(ajouterButton, gbc);
+        
+        // Panel pour la liste des événements
+        JPanel listPanel = new JPanel(new BorderLayout(10, 10));
+        listPanel.setBorder(BorderFactory.createTitledBorder("Liste des événements"));
+        
+        // Création du tableau
+        String[] columnNames = {"ID", "Titre", "Type", "Date début", "Date fin", "Créateur"};
+        tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
+        evenementsTable = new JTable(tableModel);
+        JScrollPane scrollPane = new JScrollPane(evenementsTable);
         
-        tableEvenements = new JTable(tableModel);
-        tableEvenements.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane scrollPane = new JScrollPane(tableEvenements);
-        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        supprimerButton = new JButton("Supprimer");
         
-        // Panel des boutons
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        listPanel.add(scrollPane, BorderLayout.CENTER);
+        listPanel.add(supprimerButton, BorderLayout.SOUTH);
         
-        btnCreer = new JButton("Créer un événement");
-        btnCreer.addActionListener(e -> creerEvenement());
+        // Ajout des panels au panel principal
+        mainPanel.add(formPanel, BorderLayout.NORTH);
+        mainPanel.add(listPanel, BorderLayout.CENTER);
         
-        btnModifier = new JButton("Modifier");
-        btnModifier.addActionListener(e -> modifierEvenement());
-        
-        btnSupprimer = new JButton("Supprimer");
-        btnSupprimer.addActionListener(e -> supprimerEvenement());
-        
-        btnRetour = new JButton("Retour");
-        btnRetour.addActionListener(e -> dispose());
-        
-        buttonPanel.add(btnCreer);
-        buttonPanel.add(btnModifier);
-        buttonPanel.add(btnSupprimer);
-        buttonPanel.add(btnRetour);
-        
-        mainPanel.add(buttonPanel, BorderLayout.SOUTH);
-        
-        // Ajout du panel principal à la frame
+        // Ajout du panel principal à la fenêtre
         add(mainPanel);
-    }
-    
-    private void chargerEvenements() {
-        // Vider la table
-        tableModel.setRowCount(0);
         
-        // Récupérer les événements
-        java.util.List<Evenement> listeEvenements;;
-        String typeFiltre = (String) filtreType.getSelectedItem();
-        
-        if ("Tous".equals(typeFiltre)) {
-            listeEvenements = evenementService.getTousEvenements();
-        } else {
-            listeEvenements = evenementService.getEvenementsParType(typeFiltre);
-        }
-        
-        // Remplir la table
-        for (Evenement evt : listeEvenements) {
-            Object[] ligne = {
-                evt.getId(),
-                evt.getTitre(),
-                evt.getType(),
-                dateFormat.format(evt.getDateDebut()),
-                dateFormat.format(evt.getDateFin()),
-                evt.getCreateur()
-            };
-            tableModel.addRow(ligne);
-        }
-    }
-    
-    private void creerEvenement() {
-        JDialog dialog = new JDialog(this, "Créer un événement", true);
-        dialog.setSize(400, 350);
-        dialog.setLocationRelativeTo(this);
-        dialog.setLayout(new BorderLayout());
-        
-        JPanel formPanel = new JPanel(new GridLayout(6, 2, 5, 5));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JTextField titreField = new JTextField();
-        JTextArea descriptionArea = new JTextArea(3, 20);
-        JScrollPane descScrollPane = new JScrollPane(descriptionArea);
-        
-        JTextField dateDebutField = new JTextField();
-        dateDebutField.setToolTipText("Format: dd/MM/yyyy HH:mm");
-        
-        JTextField dateFinField = new JTextField();
-        dateFinField.setToolTipText("Format: dd/MM/yyyy HH:mm");
-        
-        String[] types = {"REPAS", "SOIREE", "COURSES", "TACHE_MENAGERE"};
-        JComboBox<String> typeCombo = new JComboBox<>(types);
-        
-        formPanel.add(new JLabel("Titre:"));
-        formPanel.add(titreField);
-        formPanel.add(new JLabel("Type:"));
-        formPanel.add(typeCombo);
-        formPanel.add(new JLabel("Date début:"));
-        formPanel.add(dateDebutField);
-        formPanel.add(new JLabel("Date fin:"));
-        formPanel.add(dateFinField);
-        formPanel.add(new JLabel("Description:"));
-        formPanel.add(descScrollPane);
-        
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        JButton saveButton = new JButton("Enregistrer");
-        JButton cancelButton = new JButton("Annuler");
-        
-        saveButton.addActionListener(e -> {
-            try {
-                String titre = titreField.getText();
-                String description = descriptionArea.getText();
-                Date dateDebut = dateFormat.parse(dateDebutField.getText());
-                Date dateFin = dateFormat.parse(dateFinField.getText());
-                String type = (String) typeCombo.getSelectedItem();
-                
-                if (titre.isEmpty()) {
-                    JOptionPane.showMessageDialog(dialog, "Le titre est obligatoire", "Erreur", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                
-                String createur = authService.getColocActuel().getIdentifiant();
-                evenementService.creerEvenement(titre, description, dateDebut, dateFin, createur, type);
-                
-                chargerEvenements();
-                dialog.dispose();
-                
-            } catch (ParseException ex) {
-                JOptionPane.showMessageDialog(dialog, "Format de date invalide. Utilisez dd/MM/yyyy HH:mm", "Erreur", JOptionPane.ERROR_MESSAGE);
+        // Ajout des écouteurs d'événements
+        ajouterButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ajouterEvenement();
             }
         });
         
-        cancelButton.addActionListener(e -> dialog.dispose());
-        
-        buttonPanel.add(saveButton);
-        buttonPanel.add(cancelButton);
-        
-        dialog.add(formPanel, BorderLayout.CENTER);
-        dialog.add(buttonPanel, BorderLayout.SOUTH);
-        dialog.setVisible(true);
-    }
-    
-    private void modifierEvenement() {
-        int selectedRow = tableEvenements.getSelectedRow();
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un événement à modifier", "Information", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        
-        int evenementId = (int) tableModel.getValueAt(selectedRow, 0);
-        Evenement evt = evenementService.getEvenementParId(evenementId);
-        
-        if (evt == null) {
-            JOptionPane.showMessageDialog(this, "Événement introuvable", "Erreur", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        // Vérification que l'utilisateur est le créateur de l'événement
-        if (!evt.getCreateur().equals(authService.getColocActuel().getIdentifiant())) {
-            JOptionPane.showMessageDialog(this, "Vous ne pouvez modifier que vos propres événements", "Accès refusé", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        JDialog dialog = new JDialog(this, "Modifier un événement", true);
-        dialog.setSize(400, 350);
-        dialog.setLocationRelativeTo(this);
-        dialog.setLayout(new BorderLayout());
-        
-        JPanel formPanel = new JPanel(new GridLayout(6, 2, 5, 5));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JTextField titreField = new JTextField(evt.getTitre());
-        JTextArea descriptionArea = new JTextArea(evt.getDescription(), 3, 20);
-        JScrollPane descScrollPane = new JScrollPane(descriptionArea);
-        
-        JTextField dateDebutField = new JTextField(dateFormat.format(evt.getDateDebut()));
-        dateDebutField.setToolTipText("Format: dd/MM/yyyy HH:mm");
-        
-        JTextField dateFinField = new JTextField(dateFormat.format(evt.getDateFin()));
-        dateFinField.setToolTipText("Format: dd/MM/yyyy HH:mm");
-        
-        String[] types = {"REPAS", "SOIREE", "COURSES", "TACHE_MENAGERE"};
-        JComboBox<String> typeCombo = new JComboBox<>(types);
-        typeCombo.setSelectedItem(evt.getType());
-        
-        formPanel.add(new JLabel("Titre:"));
-        formPanel.add(titreField);
-        formPanel.add(new JLabel("Type:"));
-        formPanel.add(typeCombo);
-        formPanel.add(new JLabel("Date début:"));
-        formPanel.add(dateDebutField);
-        formPanel.add(new JLabel("Date fin:"));
-        formPanel.add(dateFinField);
-        formPanel.add(new JLabel("Description:"));
-        formPanel.add(descScrollPane);
-        
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        JButton saveButton = new JButton("Enregistrer");
-        JButton cancelButton = new JButton("Annuler");
-        
-        saveButton.addActionListener(e -> {
-            try {
-                String titre = titreField.getText();
-                String description = descriptionArea.getText();
-                Date dateDebut = dateFormat.parse(dateDebutField.getText());
-                Date dateFin = dateFormat.parse(dateFinField.getText());
-                String type = (String) typeCombo.getSelectedItem();
-                
-                if (titre.isEmpty()) {
-                    JOptionPane.showMessageDialog(dialog, "Le titre est obligatoire", "Erreur", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                
-                evenementService.modifierEvenement(evenementId, titre, description, dateDebut, dateFin, type);
-                
-                chargerEvenements();
-                dialog.dispose();
-                
-            } catch (ParseException ex) {
-                JOptionPane.showMessageDialog(dialog, "Format de date invalide. Utilisez dd/MM/yyyy HH:mm", "Erreur", JOptionPane.ERROR_MESSAGE);
+        supprimerButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                supprimerEvenement();
             }
         });
         
-        cancelButton.addActionListener(e -> dialog.dispose());
-        
-        buttonPanel.add(saveButton);
-        buttonPanel.add(cancelButton);
-        
-        dialog.add(formPanel, BorderLayout.CENTER);
-        dialog.add(buttonPanel, BorderLayout.SOUTH);
-        dialog.setVisible(true);
+        // Chargement initial des données
+        chargerEvenements();
+    }
+    
+    private void ajouterEvenement() {
+        try {
+            String titre = titreField.getText();
+            String description = descriptionArea.getText();
+            String type = (String) typeCombo.getSelectedItem();
+            Date dateDebut = (Date) dateDebutSpinner.getValue();
+            Date dateFin = (Date) dateFinSpinner.getValue();
+            
+            if (titre.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Veuillez entrer un titre", "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
+            if (dateDebut.after(dateFin)) {
+                JOptionPane.showMessageDialog(this, "La date de début doit être antérieure à la date de fin", 
+                                             "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
+            String createur = authService.getColocActuel().getIdentifiant();
+            
+            evenementService.creerEvenement(titre, description, dateDebut, dateFin, createur, type);
+            
+            // Réinitialisation des champs
+            titreField.setText("");
+            descriptionArea.setText("");
+            typeCombo.setSelectedIndex(0);
+            
+            // Mise à jour de l'affichage
+            chargerEvenements();
+            
+            JOptionPane.showMessageDialog(this, "Événement ajouté avec succès", "Succès", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erreur: " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
+        }
     }
     
     private void supprimerEvenement() {
-        int selectedRow = tableEvenements.getSelectedRow();
+        int selectedRow = evenementsTable.getSelectedRow();
         if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un événement à supprimer", "Information", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un événement", "Erreur", JOptionPane.ERROR_MESSAGE);
             return;
         }
         
-        int evenementId = (int) tableModel.getValueAt(selectedRow, 0);
-        Evenement evt = evenementService.getEvenementParId(evenementId);
+        // Récupérer l'ID de l'événement sélectionné
+        int idEvenement = Integer.parseInt(tableModel.getValueAt(selectedRow, 0).toString());
         
-        if (evt == null) {
-            JOptionPane.showMessageDialog(this, "Événement introuvable", "Erreur", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        boolean success = evenementService.supprimerEvenement(idEvenement);
         
-        // Vérification que l'utilisateur est le créateur de l'événement
-        if (!evt.getCreateur().equals(authService.getColocActuel().getIdentifiant())) {
-            JOptionPane.showMessageDialog(this, "Vous ne pouvez supprimer que vos propres événements", "Accès refusé", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        int confirmation = JOptionPane.showConfirmDialog(this, 
-                "Êtes-vous sûr de vouloir supprimer cet événement ?", 
-                "Confirmation de suppression", 
-                JOptionPane.YES_NO_OPTION);
-        
-        if (confirmation == JOptionPane.YES_OPTION) {
-            evenementService.supprimerEvenement(evenementId);
+        if (success) {
+            JOptionPane.showMessageDialog(this, "Événement supprimé avec succès", "Succès", JOptionPane.INFORMATION_MESSAGE);
             chargerEvenements();
+        } else {
+            JOptionPane.showMessageDialog(this, "Erreur lors de la suppression de l'événement", "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
     
-    public static void main(String[] args) {
-        // Pour test uniquement
-        SwingUtilities.invokeLater(() -> {
-            AuthService authService = new AuthService();
-            authService.login("admin", "admin123");
-            new EvenementGUI(authService);
-        });
+    private void chargerEvenements() {
+        // Effacer le tableau
+        tableModel.setRowCount(0);
+        
+        try {
+            List<Evenement> evenements = evenementService.getTousEvenements();
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+            
+            for (Evenement evenement : evenements) {
+                Object[] row = {
+                    evenement.getId(),
+                    evenement.getTitre(),
+                    evenement.getType(),
+                    sdf.format(evenement.getDateDebut()),
+                    sdf.format(evenement.getDateFin()),
+                    evenement.getCreateur()
+                };
+                tableModel.addRow(row);
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erreur lors du chargement des événements: " + e.getMessage(), 
+                                         "Erreur", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }
