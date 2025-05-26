@@ -1,100 +1,141 @@
+package gui;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
+
 import login.AuthService;
+import login.ServiceDepenses;
+import evenements.EvenementService;
 
 public class MainMenuGUI extends JFrame {
+    private static final long serialVersionUID = 1L;
     private AuthService authService;
+    
+    private JButton depensesButton;
+    private JButton evenementsButton;
+    private JButton incidentsButton;
+    private JButton reservationsButton;
+    private JButton deconnexionButton;
+    private JLabel bienvenuLabel;
     
     public MainMenuGUI(AuthService authService) {
         this.authService = authService;
         
-        setTitle("Menu Principal - Colocation");
-        setSize(500, 400);
+        // Configuration de la fenêtre
+        setTitle("Gestion de Colocation - Menu Principal");
+        setSize(600, 400);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         
-        JPanel mainPanel = new JPanel(new BorderLayout());
+        // Création du panel principal
+        JPanel mainPanel = new JPanel(new BorderLayout(20, 20));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
         
-        // Panel de bienvenue
-        JPanel welcomePanel = new JPanel();
-        JLabel welcomeLabel = new JLabel("Bienvenue, " + authService.getColocActuel().getIdentifiant() + " !");
-        welcomeLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        welcomePanel.add(welcomeLabel);
-        mainPanel.add(welcomePanel, BorderLayout.NORTH);
+        // Panel d'en-tête
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        bienvenuLabel = new JLabel("Bienvenue, " + authService.getColocActuel().getIdentifiant() + 
+                                  " - Colocation: " + authService.getColocActuel().getColocation().getId());
+        bienvenuLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        headerPanel.add(bienvenuLabel, BorderLayout.WEST);
+        
+        deconnexionButton = new JButton("Déconnexion");
+        headerPanel.add(deconnexionButton, BorderLayout.EAST);
         
         // Panel des boutons de menu
-        JPanel menuPanel = new JPanel(new GridLayout(4, 1, 10, 10));
-        menuPanel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        JPanel menuPanel = new JPanel(new GridLayout(2, 2, 20, 20));
         
-        JButton btnDepenses = new JButton("Gestion des Dépenses");
-        JButton btnEvenements = new JButton("Gestion des Événements");
-        JButton btnIncidents = new JButton("Gestion des Incidents");
-        JButton btnDeconnexion = new JButton("Déconnexion");
+        depensesButton = new JButton("Gestion des Dépenses");
+        depensesButton.setFont(new Font("Arial", Font.PLAIN, 14));
+        depensesButton.setIcon(UIManager.getIcon("FileView.fileIcon"));
         
-        // Style des boutons
-        Font buttonFont = new Font("Arial", Font.BOLD, 14);
-        btnDepenses.setFont(buttonFont);
-        btnEvenements.setFont(buttonFont);
-        btnIncidents.setFont(buttonFont);
-        btnDeconnexion.setFont(buttonFont);
+        evenementsButton = new JButton("Gestion des Événements");
+        evenementsButton.setFont(new Font("Arial", Font.PLAIN, 14));
+        evenementsButton.setIcon(UIManager.getIcon("FileView.directoryIcon"));
         
-        // Ajouter les actions
-        btnDepenses.addActionListener(e -> ouvrirGestionDepenses());
-        btnEvenements.addActionListener(e -> ouvrirGestionEvenements());
-        btnIncidents.addActionListener(e -> ouvrirGestionIncidents());
-        btnDeconnexion.addActionListener(e -> deconnexion());
+        incidentsButton = new JButton("Gestion des Incidents");
+        incidentsButton.setFont(new Font("Arial", Font.PLAIN, 14));
+        incidentsButton.setIcon(UIManager.getIcon("OptionPane.warningIcon"));
         
-        menuPanel.add(btnDepenses);
-        menuPanel.add(btnEvenements);
-        menuPanel.add(btnIncidents);
-        menuPanel.add(btnDeconnexion);
+        reservationsButton = new JButton("Système de Réservation");
+        reservationsButton.setFont(new Font("Arial", Font.PLAIN, 14));
+        reservationsButton.setIcon(UIManager.getIcon("FileView.computerIcon"));
         
+        menuPanel.add(depensesButton);
+        menuPanel.add(evenementsButton);
+        menuPanel.add(incidentsButton);
+        menuPanel.add(reservationsButton);
+        
+        // Ajout des panels au panel principal
+        mainPanel.add(headerPanel, BorderLayout.NORTH);
         mainPanel.add(menuPanel, BorderLayout.CENTER);
         
-        // Pied de page (Footer)
-        JPanel footerPanel = new JPanel();
-        footerPanel.setLayout(new BoxLayout(footerPanel, BoxLayout.Y_AXIS)); // disposition verticale
-
-        JLabel titreLabel = new JLabel("ColoCat");
-        titreLabel.setAlignmentX(Component.CENTER_ALIGNMENT); // centrage horizontal
-        JLabel soustitreLabel = new JLabel("Plateforme de Gestion des Colocations");
-        soustitreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        footerPanel.add(titreLabel);
-        footerPanel.add(soustitreLabel);
-
-        mainPanel.add(footerPanel, BorderLayout.SOUTH);
-
+        // Ajout du panel principal à la fenêtre
         add(mainPanel);
-        setVisible(true);
+        
+        // Ajout des écouteurs d'événements
+        depensesButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ouvrirGestionDepenses();
+            }
+        });
+        
+        evenementsButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ouvrirGestionEvenements();
+            }
+        });
+        
+        incidentsButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ouvrirGestionIncidents();
+            }
+        });
+        
+        reservationsButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ouvrirSystemeReservation();
+            }
+        });
+        
+        deconnexionButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                deconnexion();
+            }
+        });
     }
     
     private void ouvrirGestionDepenses() {
-        // À implémenter
-        JOptionPane.showMessageDialog(this, "Fonctionnalité en cours de développement", "Information", JOptionPane.INFORMATION_MESSAGE);
+        ServiceDepenses serviceDepenses = new ServiceDepenses(null, authService);
+        DepenseGUI depenseGUI = new DepenseGUI(authService, serviceDepenses);
+        depenseGUI.setVisible(true);
     }
     
     private void ouvrirGestionEvenements() {
-        new EvenementGUI(authService);
+        EvenementService evenementService = new EvenementService();
+        EvenementGUI evenementGUI = new EvenementGUI(authService, evenementService);
+        evenementGUI.setVisible(true);
     }
     
     private void ouvrirGestionIncidents() {
-        // À implémenter
-        JOptionPane.showMessageDialog(this, "Fonctionnalité en cours de développement", "Information", JOptionPane.INFORMATION_MESSAGE);
+        IncidentGUI incidentGUI = new IncidentGUI(authService);
+        incidentGUI.setVisible(true);
+    }
+    
+    private void ouvrirSystemeReservation() {
+        ReservationGUI reservationGUI = new ReservationGUI(authService);
+        reservationGUI.setVisible(true);
     }
     
     private void deconnexion() {
         authService.logout();
-        dispose();
-        new AuthGUI();
-    }
-    
-    public static void main(String[] args) {
-        // Pour test uniquement
-        SwingUtilities.invokeLater(() -> {
-            AuthService authService = new AuthService();
-            authService.login("admin", "admin123");
-            new MainMenuGUI(authService);
-        });
+        this.dispose();
+        AuthGUI authGUI = new AuthGUI(authService);
+        authGUI.setVisible(true);
     }
 }
