@@ -1,37 +1,33 @@
 package incidents;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
-
 import login.Colocation;
 import login.ColocationDatabase;
 
 public class IncidentService {
     
     // Créer un nouvel incident
-    public static Incident creerIncident(Colocation colocation, String titre, String description, 
-                                        String type, String createur) {
-        String idIncident = UUID.randomUUID().toString();
+    public static Incident creerIncident(Colocation colocation, String titre, String description, String type, String createur) {
+        String idIncident = UUID.randomUUID().toString(); //Générer un identifiant aléatoire et unique pour un incident
         Incident nouvelIncident = new Incident(idIncident, titre, description, type, createur);
-        
         // Ajouter l'incident à la colocation
         if (colocation.getIncidents() == null) {
             colocation.setIncidents(new ArrayList<>());
         }
         colocation.getIncidents().add(nouvelIncident);
-        
         // Sauvegarder les changements
         ColocationDatabase.sauvegarder();
-        
         return nouvelIncident;
     }
     
     // Récupérer tous les incidents d'une colocation
     public static List<Incident> getIncidentsParColocation(Colocation colocation) {
-        return colocation.getIncidents() != null ? colocation.getIncidents() : new ArrayList<>();
+        if (colocation.getIncidents() != null) {
+            return colocation.getIncidents();
+        }
+        return new ArrayList<>();
     }
     
     // Récupérer un incident par son ID
@@ -39,11 +35,12 @@ public class IncidentService {
         if (colocation.getIncidents() == null) {
             return null;
         }
-        
-        return colocation.getIncidents().stream()
-                .filter(i -> i.getId().equals(idIncident))
-                .findFirst()
-                .orElse(null);
+        for (Incident i : colocation.getIncidents()) {
+            if (i.getId().equals(idIncident)) {
+                return i;
+            }
+        }
+        return null;
     }
     
     // Marquer un incident comme étant en cours de traitement
@@ -70,34 +67,43 @@ public class IncidentService {
     
     // Récupérer les incidents par statut
     public static List<Incident> getIncidentsParStatut(Colocation colocation, String statut) {
+        List<Incident> resultat = new ArrayList<>();
         if (colocation.getIncidents() == null) {
-            return new ArrayList<>();
+            return resultat;
         }
-        
-        return colocation.getIncidents().stream()
-                .filter(i -> i.getStatut().equals(statut))
-                .collect(Collectors.toList());
+        for (Incident i : colocation.getIncidents()) {
+            if (i.getStatut().equals(statut)) {
+                resultat.add(i);
+            }
+        }
+        return resultat;
     }
     
     // Récupérer les incidents par type
     public static List<Incident> getIncidentsParType(Colocation colocation, String type) {
+        List<Incident> resultat = new ArrayList<>();
         if (colocation.getIncidents() == null) {
-            return new ArrayList<>();
+            return resultat;
         }
-        
-        return colocation.getIncidents().stream()
-                .filter(i -> i.getType().equals(type))
-                .collect(Collectors.toList());
+        for (Incident i : colocation.getIncidents()) {
+            if (i.getType().equals(type)) {
+                resultat.add(i);
+            }
+        }
+        return resultat;
     }
     
     // Récupérer les incidents créés par un utilisateur spécifique
     public static List<Incident> getIncidentsParCreateur(Colocation colocation, String createur) {
+        List<Incident> resultat = new ArrayList<>();
         if (colocation.getIncidents() == null) {
-            return new ArrayList<>();
+            return resultat;
         }
-        
-        return colocation.getIncidents().stream()
-                .filter(i -> i.getCreateur().equals(createur))
-                .collect(Collectors.toList());
+        for (Incident i : colocation.getIncidents()) {
+            if (i.getCreateur().equals(createur)) {
+                resultat.add(i);
+            }
+        }
+        return resultat;
     }
 }
