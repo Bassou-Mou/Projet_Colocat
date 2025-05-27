@@ -1,17 +1,17 @@
 package incidents;
-
 import java.io.Serializable;
 import java.util.Date;
 
+
 public class Incident implements Serializable {
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L; //Identifiant de sérialisation
     private String id;
     private String titre;
     private String description;
     private String type; // PANNE, VOISINAGE, LITIGE, AUTRE
     private String createur;
     private Date dateCreation;
-    private String statut; // SIGNALE, EN_COURS, RESOLU
+    private String statut; // état actuel:SIGNALE, EN_COURS, RESOLU
     private String resolution;
     private Date dateResolution;
     
@@ -27,13 +27,12 @@ public class Incident implements Serializable {
         this.dateResolution = null;
     }
     
-    // Getters et Setters
     public String getId() {
-        return id;
+        return this.id;
     }
     
     public String getTitre() {
-        return titre;
+        return this.titre;
     }
     
     public void setTitre(String titre) {
@@ -41,7 +40,7 @@ public class Incident implements Serializable {
     }
     
     public String getDescription() {
-        return description;
+        return this.description;
     }
     
     public void setDescription(String description) {
@@ -49,7 +48,7 @@ public class Incident implements Serializable {
     }
     
     public String getType() {
-        return type;
+        return this.type;
     }
     
     public void setType(String type) {
@@ -57,15 +56,15 @@ public class Incident implements Serializable {
     }
     
     public String getCreateur() {
-        return createur;
+        return this.createur;
     }
     
     public Date getDateCreation() {
-        return dateCreation;
+        return this.dateCreation;
     }
     
     public String getStatut() {
-        return statut;
+        return this.statut;
     }
     
     public void setStatut(String statut) {
@@ -73,7 +72,7 @@ public class Incident implements Serializable {
     }
     
     public String getResolution() {
-        return resolution;
+        return this.resolution;
     }
     
     public void setResolution(String resolution) {
@@ -81,7 +80,7 @@ public class Incident implements Serializable {
     }
     
     public Date getDateResolution() {
-        return dateResolution;
+        return this.dateResolution;
     }
     
     public void setDateResolution(Date dateResolution) {

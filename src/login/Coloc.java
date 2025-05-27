@@ -1,22 +1,19 @@
 package login;
-import.util.List;
-import.util.ArrayList;
+import java.io.Serializable;
+import java.util.List;
+import java.util.ArrayList;
 
-
-
-
+//La classe implémente Serializable pour qu'elle puisse etre sauvegardée
 public class Coloc implements Serializable {
-    private static final long serialVersionUID = L;
+    private static final long serialVersionUID = 1L;
     private String identifiant;
     private String password;
-    private transient Colocation Colocation;
+    private transient Colocation colocation;
     
-    
-
-    public Coloc(String identifiant, String password,Colocation Colocation) {
+    public Coloc(String identifiant, String password, Colocation colocation) {
         this.identifiant = identifiant;
         this.password = password;
-        this.Colocation =Colocation;
+        this.colocation = colocation;
     }
 
     public String getIdentifiant() {
@@ -35,11 +32,11 @@ public class Coloc implements Serializable {
         this.password = password;
     }
     
-    public Colocation getColocation(){
-    	return this.Colocation;
+    public Colocation getColocation() {
+        return this.colocation;
     }
     
-    public void setColocation(Colocation colocation){
-    	this.Colocation = colocation;
-    	}   	
+    public void setColocation(Colocation colocation) {
+        this.colocation = colocation;
+    }   	
 }
